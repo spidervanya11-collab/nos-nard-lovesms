@@ -75,7 +75,7 @@ $('deletePage').onclick=()=>{if(pages.length===1)return; if(!confirm('Удали
 $('themeBtn').onclick=()=>{document.documentElement.classList.toggle('light');$('themeBtn').textContent=document.documentElement.classList.contains('light')?'🌙 Тёмная тема':'☀️ Светлая тема'};
 function getData(){storeCurrent();return {pages,names:[$('name1').value,$('name2').value],privacy:$('privacy').value};}
 $('saveBtn').onclick=()=>{localStorage.setItem('nn_postcard_draft_v2',JSON.stringify(getData()));alert('Многостраничный черновик сохранён в этом браузере.')};
-const SUPABASE_URL='https://yruemksksfljsz.supabase.co';
+const SUPABASE_URL='https://yruemcrbouvysksfljsz.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_9BPzqIEkQ9Uu0eg743aRSA_mbBgALfc';
 $('cloudSaveBtn').onclick=async()=>{
  const tgApp=window.Telegram?.WebApp;
