@@ -17,7 +17,7 @@
 <body>
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo">💌</div><div><b>Nos Nard</b><small>Открытка для двоих</small></div></div><button class="ghost" id="themeBtn" type="button">☀️ Светлая тема</button></header>
-<section class="intro"><h1>Создай вашу особенную открытку</h1><p>Собери тёплые слова, памятные моменты и фотографии в одной странице.</p></section>
+<section class="intro"><h1>Создай вашу особенную открытку</h1><p>Собери несколько страниц с отдельными датами, текстами и фотографиями.</p></section>
 <main class="layout">
 <section class="panel">
 <h2>✨ Редактор открытки</h2>
@@ -25,7 +25,7 @@
 <div class="page-dots" id="pageDots"></div>
 <div class="actions page-actions"><button id="addPage" type="button">＋ Новая страница</button><button class="ghost" id="deletePage" type="button">Удалить страницу</button></div>
 <div class="hint">Каждая страница — отдельная часть открытки. На каждой можно указать свою дату, текст и фотографию.</div>
-<div class="field"><label for="headline">Заголовок этой страницы</label><input id="headline" maxlength="70" value="Наша маленькая история"></div>
+<div class="field"><label for="headline">Заголовок этой страницы</label><input id="headline" maxlength="70" value=""></div>
 <div class="two"><div class="field"><label for="name1">Первое имя</label><input id="name1" maxlength="35" placeholder="Например, Саша"></div><div class="field"><label for="name2">Второе имя</label><input id="name2" maxlength="35" placeholder="Например, Маша"></div></div>
 <div class="field"><label for="message">Текст страницы</label><textarea id="message" maxlength="1200" placeholder="Напиши здесь то, что хочется сохранить..."></textarea></div>
 <div class="field"><label for="story">История / памятный момент</label><textarea id="story" maxlength="700" placeholder="Что произошло и почему это важно..."></textarea></div>
@@ -38,14 +38,14 @@
 <div class="privacy-note">Важно: сейчас это редактор и локальный экспорт. Выбор приватности пока не защищает опубликованную страницу. Для настоящих паролей и доступа по Telegram ID позже подключим защищённый сервер.</div>
 <div class="actions"><button id="exportBtn" type="button">⬇️ Скачать HTML</button><button class="ghost" id="saveBtn" type="button">Сохранить черновик</button><button class="ghost" id="clearBtn" type="button">Очистить</button></div>
 </section>
-<section class="preview-wrap"><div class="panel"><h2>👀 Предпросмотр</h2><article class="preview" id="preview"><div class="eyebrow">NOS NARD · FOR TWO</div><h3 id="pHeadline">Наша маленькая история</h3><div class="names" id="pNames">Два имени · одна история</div><img class="photo" id="pPhoto" alt="Фотография для открытки"><p class="bodytext" id="pMessage">Здесь появится твой текст. Добавь несколько строк — и открытка станет личной.</p><div class="section-preview" id="pStory"></div><div class="section-preview" id="pDates"></div><div class="section-preview" id="pThanks"></div><div class="date">Создано с теплом · Nos Nard</div></article></div></section>
+<section class="preview-wrap"><div class="panel"><h2>👀 Предпросмотр</h2><article class="preview" id="preview"><h3 id="pHeadline">Наша маленькая история</h3><div class="names" id="pNames">Два имени · одна история</div><img class="photo" id="pPhoto" alt="Фотография для открытки"><p class="bodytext" id="pMessage">Здесь появится твой текст. Добавь несколько строк — и открытка станет личной.</p><div class="section-preview" id="pStory"></div><div class="section-preview" id="pDates"></div><div class="section-preview" id="pThanks"></div></article></div></section>
 </main><div class="footer">Nos Nard · Открытка для двоих</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
 const pageFields=['headline','message','story','dates','thanks','design'];
 const globalFields=['name1','name2','privacy'];
-const blankPage=()=>({headline:'Наша маленькая история',message:'',story:'',dates:'',thanks:'',design:'violet',photoData:'',photoSize:100});
+const blankPage=()=>({headline:'',message:'',story:'',dates:'',thanks:'',design:'violet',photoData:'',photoSize:100});
 let pages=[blankPage()],current=0;
 function safe(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function storeCurrent(){const p=pages[current];pageFields.forEach(id=>p[id]=$(id).value);p.photoSize=Number($('photoSize').value);}
@@ -54,9 +54,9 @@ function render(){
  const p=pages[current];$('pageCounter').textContent='Страница '+(current+1)+' из '+pages.length;
  $('prevPage').disabled=current===0;$('nextPage').disabled=current===pages.length-1;$('deletePage').disabled=pages.length===1;
  $('pageDots').innerHTML=pages.map((_,i)=>'<button type="button" class="dot '+(i===current?'active':'')+'" data-page="'+i+'" aria-label="Страница '+(i+1)+'">'+(i+1)+'</button>').join('');
- $('pHeadline').textContent=p.headline||'Наша маленькая история';
- $('pNames').textContent=[$('name1').value,$('name2').value].filter(Boolean).join(' ♥ ')||'Два имени · одна история';
- $('pMessage').textContent=p.message||'Здесь появится текст этой страницы.';
+ $('pHeadline').textContent=p.headline||'';
+ $('pNames').textContent=[$('name1').value,$('name2').value].filter(Boolean).join(' ♥ ');
+ $('pMessage').textContent=p.message||'';
  const sections=[['pStory','Памятный момент',p.story],['pDates','Дата',p.dates],['pThanks','Особенные слова',p.thanks]];
  sections.forEach(([id,title,value])=>{$(id).style.display=value?'block':'none';$(id).innerHTML='<b>'+title+'</b><br>'+safe(value).replace(/\n/g,'<br>')});
  const img=$('pPhoto');if(p.photoData){img.src=p.photoData;img.style.display='block';img.style.width=(p.photoSize||100)+'%'}else{img.removeAttribute('src');img.style.display='none'}
