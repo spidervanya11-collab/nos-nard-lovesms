@@ -36,7 +36,7 @@
 <div class="field"><label for="design">Оформление страницы</label><select id="design"><option value="violet">Фиолетовый вечер</option><option value="rose">Розовый рассвет</option><option value="night">Звёздная ночь</option><option value="cream">Тёплая нежность</option></select></div>
 <div class="field"><label for="privacy">Планируемая приватность</label><select id="privacy"><option value="link">Секретная ссылка</option><option value="password">По паролю</option><option value="telegram">Только Telegram ID</option></select></div>
 <div class="privacy-note">Важно: сейчас это редактор и локальный экспорт. Выбор приватности пока не защищает опубликованную страницу. Для настоящих паролей и доступа по Telegram ID позже подключим защищённый сервер.</div>
-<div class="actions"><button id="exportBtn" type="button">⬇️ Скачать HTML</button><button class="ghost" id="saveBtn" type="button">Сохранить черновик</button><button class="ghost" id="clearBtn" type="button">Очистить</button></div>
+<div class="actions"><button id="exportBtn" type="button">⬇️ Скачать HTML</button><button class="ghost" id="saveBtn" type="button">Сохранить черновик</button><button id="cloudSaveBtn" type="button">☁️ Сохранить в облако</button><button class="ghost" id="clearBtn" type="button">Очистить</button></div>
 </section>
 <section class="preview-wrap"><div class="panel"><h2>👀 Предпросмотр</h2><article class="preview" id="preview"><h3 id="pHeadline">Наша маленькая история</h3><div class="names" id="pNames">Два имени · одна история</div><img class="photo" id="pPhoto" alt="Фотография для открытки"><p class="bodytext" id="pMessage">Здесь появится твой текст. Добавь несколько строк — и открытка станет личной.</p><div class="section-preview" id="pStory"></div><div class="section-preview" id="pDates"></div><div class="section-preview" id="pThanks"></div></article></div></section>
 </main><div class="footer">Nos Nard · Открытка для двоих</div>
@@ -75,6 +75,31 @@ $('deletePage').onclick=()=>{if(pages.length===1)return; if(!confirm('Удали
 $('themeBtn').onclick=()=>{document.documentElement.classList.toggle('light');$('themeBtn').textContent=document.documentElement.classList.contains('light')?'🌙 Тёмная тема':'☀️ Светлая тема'};
 function getData(){storeCurrent();return {pages,names:[$('name1').value,$('name2').value],privacy:$('privacy').value};}
 $('saveBtn').onclick=()=>{localStorage.setItem('nn_postcard_draft_v2',JSON.stringify(getData()));alert('Многостраничный черновик сохранён в этом браузере.')};
+const SUPABASE_URL='https://yruemksksfljsz.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_9BPzqIEkQ9Uu0eg743aRSA_mbBgALfc';
+$('cloudSaveBtn').onclick=async()=>{
+ const tgApp=window.Telegram?.WebApp;
+ const initData=tgApp?.initData||'';
+ if(!initData){alert('Открой открытку через Telegram-бота, чтобы сохранить её в облако.');return;}
+ if($('privacy').value!=='link'){alert('Пока облачное сохранение доступно для режима «Секретная ссылка». Пароль и доступ по Telegram ID подключим следующим шагом.');return;}
+ const data=getData();
+ const cloudPages=data.pages.map(p=>({...p,photoData:''}));
+ const btn=$('cloudSaveBtn');btn.disabled=true;btn.textContent='Сохраняем…';
+ try{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/postcards',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
+   body:JSON.stringify({action:'save',initData,title:data.pages[0]?.headline||'Открытка для двоих',content:{pages:cloudPages,names:data.names},accessType:'link'})
+  });
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||result.message||('Ошибка сервера: '+response.status));
+  if(!result.id)throw new Error('Сервер не вернул ID открытки.');
+  const shareUrl=location.origin+location.pathname+'?id='+encodeURIComponent(result.id);
+  try{await navigator.clipboard.writeText(shareUrl);alert('Открытка сохранена в облаке! Ссылка скопирована. Следующим шагом подключим открытие открытки по этой ссылке.');}
+  catch(e){prompt('Открытка сохранена. Скопируй ID:',result.id);}
+ }catch(e){alert('Не удалось сохранить: '+e.message);}
+ finally{btn.disabled=false;btn.textContent='☁️ Сохранить в облако';}
+};
 try{const saved=JSON.parse(localStorage.getItem('nn_postcard_draft_v2')||'null');if(saved&&Array.isArray(saved.pages)&&saved.pages.length){pages=saved.pages.slice(0,20);$('name1').value=saved.names?.[0]||'';$('name2').value=saved.names?.[1]||'';$('privacy').value=saved.privacy||'link'}}catch(e){}
 $('clearBtn').onclick=()=>{if(!confirm('Очистить все страницы и поля?'))return;pages=[blankPage()];current=0;['name1','name2'].forEach(id=>$(id).value='');$('privacy').value='link';localStorage.removeItem('nn_postcard_draft_v2');loadCurrent()};
 $('exportBtn').onclick=()=>{
