@@ -12,7 +12,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#6e3ba533,transparent 42%),radial-gradient(ellipse at 100% 20%,#c05b9b22,transparent 35%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
 .wrap{max-width:1120px;margin:auto;padding:22px 18px 48px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:15px;background:linear-gradient(135deg,#a77aff,#ec8bc9);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 24px #a77aff55}.brand b{display:block;font-size:17px;letter-spacing:.2px}.brand small{color:var(--muted)}button,.btn{border:0;border-radius:13px;padding:11px 15px;background:linear-gradient(135deg,#9a70ed,#ce7bc4);color:white;font-weight:700;cursor:pointer;font:inherit}.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.intro{margin:0 0 22px}.intro h1{font-size:clamp(26px,5vw,39px);line-height:1.12;margin:0 0 9px;letter-spacing:-.7px}.intro p{color:var(--muted);margin:0}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);gap:18px;align-items:start}.panel{background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:var(--shadow)}.panel h2{font-size:18px;margin:0 0 16px}.field{margin:0 0 14px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:var(--panel2);color:var(--text);font:inherit;outline:none}.field textarea{min-height:90px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.hint{font-size:12px;color:var(--muted);margin-top:8px}.preview-wrap{position:sticky;top:14px}.preview{min-height:490px;border-radius:20px;padding:24px;background:linear-gradient(145deg,#39235d,#714b91 55%,#c17eaf);color:white;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:center;text-align:center}.preview:before,.preview:after{content:"✦";position:absolute;color:#fff8;font-size:30px}.preview:before{top:18px;left:22px}.preview:after{bottom:16px;right:22px}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}.preview h3{font-family:Georgia,serif;font-size:clamp(28px,4vw,40px);line-height:1.15;margin:15px 0}.names{font-size:14px;opacity:.9}.preview .bodytext{white-space:pre-wrap;line-height:1.7;margin:20px auto;max-width:440px}.photo{max-width:100%;max-height:230px;object-fit:contain;border-radius:14px;margin:12px auto 0;display:none;box-shadow:0 10px 28px #0004}.preview .date{font-size:12px;opacity:.75;margin-top:16px}.section-preview{border-top:1px solid #ffffff55;padding-top:12px;margin-top:12px;font-size:13px;text-align:left}.footer{color:var(--muted);text-align:center;font-size:12px;margin-top:22px}.range{width:100%;accent-color:var(--accent)}.privacy-note{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--muted);font-size:12px}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.preview-wrap{position:static}.preview{min-height:420px}.wrap{padding:16px 13px 34px}}@media(max-width:420px){.two{grid-template-columns:1fr}.panel{padding:16px}.top{margin-bottom:20px}}
-</style>
+.pages-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.pages-toolbar span{font-size:13px;color:var(--muted);font-weight:700}.pages-toolbar button{padding:9px 12px}.pages-toolbar button:disabled,.page-actions button:disabled{opacity:.35;cursor:not-allowed}.page-dots{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.dot{width:34px;height:34px;padding:0;border-radius:11px;background:var(--panel2);color:var(--text);border:1px solid var(--line)}.dot.active{background:linear-gradient(135deg,#9a70ed,#ce7bc4);color:white}.page-actions{margin:8px 0 12px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -21,15 +21,19 @@
 <main class="layout">
 <section class="panel">
 <h2>✨ Редактор открытки</h2>
-<div class="field"><label for="headline">Заголовок</label><input id="headline" maxlength="70" value="Наша маленькая история"></div>
+<div class="pages-toolbar"><button class="ghost" id="prevPage" type="button">← Назад</button><span id="pageCounter">Страница 1 из 1</span><button class="ghost" id="nextPage" type="button">Вперёд →</button></div>
+<div class="page-dots" id="pageDots"></div>
+<div class="actions page-actions"><button id="addPage" type="button">＋ Новая страница</button><button class="ghost" id="deletePage" type="button">Удалить страницу</button></div>
+<div class="hint">Каждая страница — отдельная часть открытки. На каждой можно указать свою дату, текст и фотографию.</div>
+<div class="field"><label for="headline">Заголовок этой страницы</label><input id="headline" maxlength="70" value="Наша маленькая история"></div>
 <div class="two"><div class="field"><label for="name1">Первое имя</label><input id="name1" maxlength="35" placeholder="Например, Саша"></div><div class="field"><label for="name2">Второе имя</label><input id="name2" maxlength="35" placeholder="Например, Маша"></div></div>
-<div class="field"><label for="message">Главный текст</label><textarea id="message" maxlength="1200" placeholder="Напиши здесь то, что хочется сохранить..."></textarea></div>
-<div class="field"><label for="story">Наша история / важный момент</label><textarea id="story" maxlength="700" placeholder="Как всё началось, что запомнилось..."></textarea></div>
-<div class="field"><label for="dates">Важные даты</label><input id="dates" maxlength="180" placeholder="Например: 12 мая — день знакомства"></div>
-<div class="field"><label for="thanks">За что я ценю тебя</label><textarea id="thanks" maxlength="500" placeholder="Перечисли важные качества и моменты..."></textarea></div>
-<div class="field"><label for="photoInput">Фотография</label><input id="photoInput" type="file" accept="image/*"><div class="hint">Изображение останется в этом браузере, пока ты не экспортируешь открытку.</div></div>
-<div class="field"><label for="photoSize">Размер фотографии</label><input class="range" id="photoSize" type="range" min="90" max="100" value="100"><div class="hint">Размер регулируется относительно ширины открытки.</div></div>
-<div class="field"><label for="design">Оформление</label><select id="design"><option value="violet">Фиолетовый вечер</option><option value="rose">Розовый рассвет</option><option value="night">Звёздная ночь</option><option value="cream">Тёплая нежность</option></select></div>
+<div class="field"><label for="message">Текст страницы</label><textarea id="message" maxlength="1200" placeholder="Напиши здесь то, что хочется сохранить..."></textarea></div>
+<div class="field"><label for="story">История / памятный момент</label><textarea id="story" maxlength="700" placeholder="Что произошло и почему это важно..."></textarea></div>
+<div class="field"><label for="dates">Дата этой страницы</label><input id="dates" maxlength="180" placeholder="Например: 12 мая — день знакомства"></div>
+<div class="field"><label for="thanks">Особенные слова</label><textarea id="thanks" maxlength="500" placeholder="Добавь тёплые слова или воспоминание..."></textarea></div>
+<div class="field"><label for="photoInput">Фотография этой страницы</label><input id="photoInput" type="file" accept="image/*"><div class="hint">У каждой страницы может быть своя фотография.</div></div>
+<div class="field"><label for="photoSize">Размер фотографии</label><input class="range" id="photoSize" type="range" min="35" max="100" value="100"></div>
+<div class="field"><label for="design">Оформление страницы</label><select id="design"><option value="violet">Фиолетовый вечер</option><option value="rose">Розовый рассвет</option><option value="night">Звёздная ночь</option><option value="cream">Тёплая нежность</option></select></div>
 <div class="field"><label for="privacy">Планируемая приватность</label><select id="privacy"><option value="link">Секретная ссылка</option><option value="password">По паролю</option><option value="telegram">Только Telegram ID</option></select></div>
 <div class="privacy-note">Важно: сейчас это редактор и локальный экспорт. Выбор приватности пока не защищает опубликованную страницу. Для настоящих паролей и доступа по Telegram ID позже подключим защищённый сервер.</div>
 <div class="actions"><button id="exportBtn" type="button">⬇️ Скачать HTML</button><button class="ghost" id="saveBtn" type="button">Сохранить черновик</button><button class="ghost" id="clearBtn" type="button">Очистить</button></div>
@@ -39,28 +43,46 @@
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const fields=['headline','name1','name2','message','story','dates','thanks','design','privacy'];
-let photoData='';
+const pageFields=['headline','message','story','dates','thanks','design'];
+const globalFields=['name1','name2','privacy'];
+const blankPage=()=>({headline:'Наша маленькая история',message:'',story:'',dates:'',thanks:'',design:'violet',photoData:'',photoSize:100});
+let pages=[blankPage()],current=0;
 function safe(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function update(){
- $('pHeadline').textContent=$('headline').value||'Наша маленькая история';
+function storeCurrent(){const p=pages[current];pageFields.forEach(id=>p[id]=$(id).value);p.photoSize=Number($('photoSize').value);}
+function loadCurrent(){const p=pages[current];pageFields.forEach(id=>$(id).value=p[id]??'');$('photoSize').value=p.photoSize||100;$('photoInput').value='';render();}
+function render(){
+ const p=pages[current];$('pageCounter').textContent='Страница '+(current+1)+' из '+pages.length;
+ $('prevPage').disabled=current===0;$('nextPage').disabled=current===pages.length-1;$('deletePage').disabled=pages.length===1;
+ $('pageDots').innerHTML=pages.map((_,i)=>'<button type="button" class="dot '+(i===current?'active':'')+'" data-page="'+i+'" aria-label="Страница '+(i+1)+'">'+(i+1)+'</button>').join('');
+ $('pHeadline').textContent=p.headline||'Наша маленькая история';
  $('pNames').textContent=[$('name1').value,$('name2').value].filter(Boolean).join(' ♥ ')||'Два имени · одна история';
- $('pMessage').textContent=$('message').value||'Здесь появится твой текст. Добавь несколько строк — и открытка станет личной.';
- const sections=[['pStory','Наша история',$('story').value],['pDates','Важные даты',$('dates').value],['pThanks','За что я ценю тебя',$('thanks').value]];
+ $('pMessage').textContent=p.message||'Здесь появится текст этой страницы.';
+ const sections=[['pStory','Памятный момент',p.story],['pDates','Дата',p.dates],['pThanks','Особенные слова',p.thanks]];
  sections.forEach(([id,title,value])=>{$(id).style.display=value?'block':'none';$(id).innerHTML='<b>'+title+'</b><br>'+safe(value).replace(/\n/g,'<br>')});
- const img=$('pPhoto');img.src=photoData;img.style.display=photoData?'block':'none';img.style.width=$('photoSize').value+'%';
+ const img=$('pPhoto');if(p.photoData){img.src=p.photoData;img.style.display='block';img.style.width=(p.photoSize||100)+'%'}else{img.removeAttribute('src');img.style.display='none'}
  const designs={violet:'linear-gradient(145deg,#39235d,#714b91 55%,#c17eaf)',rose:'linear-gradient(145deg,#7d3c70,#c56f9e 55%,#f1b6bb)',night:'linear-gradient(145deg,#101b42,#353b79 55%,#8066a8)',cream:'linear-gradient(145deg,#765747,#bd947d 55%,#e4c5a6)'};
- $('preview').style.background=designs[$('design').value];
+ $('preview').style.background=designs[p.design]||designs.violet;
+ $('pageDots').querySelectorAll('button').forEach(b=>b.onclick=()=>goTo(Number(b.dataset.page)));
 }
-fields.forEach(id=>$(id).addEventListener('input',update));$('photoSize').addEventListener('input',update);
-$('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('Выбери файл изображения.');if(f.size>8*1024*1024)return alert('Выбери изображение размером до 8 МБ.');const r=new FileReader();r.onload=()=>{photoData=r.result;update()};r.readAsDataURL(f)});
+function goTo(n){storeCurrent();if(n<0||n>=pages.length)return;current=n;loadCurrent();}
+pageFields.forEach(id=>$(id).addEventListener('input',()=>{storeCurrent();render()}));
+['name1','name2'].forEach(id=>$(id).addEventListener('input',render));
+$('photoSize').addEventListener('input',()=>{storeCurrent();render()});
+$('photoInput').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(!f.type.startsWith('image/'))return alert('Выбери файл изображения.');if(f.size>8*1024*1024)return alert('Выбери изображение размером до 8 МБ.');const r=new FileReader();r.onload=()=>{pages[current].photoData=r.result;render()};r.readAsDataURL(f)});
+$('prevPage').onclick=()=>goTo(current-1);$('nextPage').onclick=()=>goTo(current+1);
+$('addPage').onclick=()=>{storeCurrent();if(pages.length>=20)return alert('Можно создать не более 20 страниц.');pages.push(blankPage());current=pages.length-1;loadCurrent()};
+$('deletePage').onclick=()=>{if(pages.length===1)return; if(!confirm('Удалить эту страницу?'))return;pages.splice(current,1);current=Math.max(0,current-1);loadCurrent()};
 $('themeBtn').onclick=()=>{document.documentElement.classList.toggle('light');$('themeBtn').textContent=document.documentElement.classList.contains('light')?'🌙 Тёмная тема':'☀️ Светлая тема'};
-function getData(){return Object.fromEntries(fields.map(id=>[id,$(id).value]));}
-$('saveBtn').onclick=()=>{localStorage.setItem('nn_postcard_draft',JSON.stringify({data:getData(),photoData,photoSize:$('photoSize').value}));alert('Черновик сохранён в этом браузере.')};
-try{const saved=JSON.parse(localStorage.getItem('nn_postcard_draft')||'null');if(saved){fields.forEach(id=>{if(saved.data&&saved.data[id]!==undefined)$(id).value=saved.data[id]});photoData=saved.photoData||'';$('photoSize').value=saved.photoSize||100}}catch(e){}
-$('clearBtn').onclick=()=>{if(!confirm('Очистить все поля?'))return;fields.forEach(id=>$(id).value='');photoData='';$('photoInput').value='';localStorage.removeItem('nn_postcard_draft');update()};
-$('exportBtn').onclick=()=>{const title=$('headline').value||'Открытка для двоих';const data={...getData(),photoData,photoSize:$('photoSize').value};const html='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safe(title)+'</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#171022;font:16px/1.7 system-ui;color:white;padding:20px;box-sizing:border-box}.card{max-width:650px;width:100%;padding:35px 24px;text-align:center;border-radius:25px;background:linear-gradient(145deg,#39235d,#714b91 55%,#c17eaf);box-sizing:border-box}h1{font:36px Georgia}img{max-width:'+data.photoSize+'%;max-height:320px;object-fit:contain;border-radius:15px}p{white-space:pre-wrap}.section{text-align:left;border-top:1px solid #ffffff66;padding-top:12px;margin-top:16px}</style><main class="card"><small>NOS NARD · FOR TWO</small><h1>'+safe(data.headline)+'</h1><div>'+safe(data.name1)+' ♥ '+safe(data.name2)+'</div>'+(data.photoData?'<img src="'+data.photoData+'" alt="Фото">':'')+'<p>'+safe(data.message)+'</p>'+(data.story?'<div class="section"><b>Наша история</b><p>'+safe(data.story)+'</p></div>':'')+(data.dates?'<div class="section"><b>Важные даты</b><p>'+safe(data.dates)+'</p></div>':'')+(data.thanks?'<div class="section"><b>За что я ценю тебя</b><p>'+safe(data.thanks)+'</p></div>':'')+'<small>Создано с теплом · Nos Nard</small></main></html>';const blob=new Blob([html],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nos-nard-postcard.html';a.click();URL.revokeObjectURL(url)};
+function getData(){storeCurrent();return {pages,names:[$('name1').value,$('name2').value],privacy:$('privacy').value};}
+$('saveBtn').onclick=()=>{localStorage.setItem('nn_postcard_draft_v2',JSON.stringify(getData()));alert('Многостраничный черновик сохранён в этом браузере.')};
+try{const saved=JSON.parse(localStorage.getItem('nn_postcard_draft_v2')||'null');if(saved&&Array.isArray(saved.pages)&&saved.pages.length){pages=saved.pages.slice(0,20);$('name1').value=saved.names?.[0]||'';$('name2').value=saved.names?.[1]||'';$('privacy').value=saved.privacy||'link'}}catch(e){}
+$('clearBtn').onclick=()=>{if(!confirm('Очистить все страницы и поля?'))return;pages=[blankPage()];current=0;['name1','name2'].forEach(id=>$(id).value='');$('privacy').value='link';localStorage.removeItem('nn_postcard_draft_v2');loadCurrent()};
+$('exportBtn').onclick=()=>{
+ const data=getData();const cards=data.pages.map((p,i)=>'<section class="card" style="background:'+({violet:'linear-gradient(145deg,#39235d,#714b91 55%,#c17eaf)',rose:'linear-gradient(145deg,#7d3c70,#c56f9e 55%,#f1b6bb)',night:'linear-gradient(145deg,#101b42,#353b79 55%,#8066a8)',cream:'linear-gradient(145deg,#765747,#bd947d 55%,#e4c5a6)'}[p.design]||'linear-gradient(145deg,#39235d,#714b91)')+'"><small>NOS NARD · '+(i+1)+' / '+data.pages.length+'</small><h1>'+safe(p.headline)+'</h1><div>'+safe(data.names[0])+' ♥ '+safe(data.names[1])+'</div>'+(p.photoData?'<img style="max-width:'+p.photoSize+'%;max-height:320px" src="'+p.photoData+'" alt="Фото страницы '+(i+1)+'">':'')+'<p>'+safe(p.message).replace(/\n/g,'<br>')+'</p>'+(p.story?'<div class="section"><b>Памятный момент</b><p>'+safe(p.story).replace(/\n/g,'<br>')+'</p></div>':'')+(p.dates?'<div class="section"><b>Дата</b><p>'+safe(p.dates)+'</p></div>':'')+(p.thanks?'<div class="section"><b>Особенные слова</b><p>'+safe(p.thanks).replace(/\n/g,'<br>')+'</p></div>':'')+'<div class="nav"><button onclick="showPage('+(i-1)+')" '+(i===0?'disabled':'')+'>← Назад</button><span>Страница '+(i+1)+' из '+data.pages.length+'</span><button onclick="showPage('+(i+1)+')" '+(i===data.pages.length-1?'disabled':'')+'>Далее →</button></div></section>').join('');
+ const out='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+safe(pages[0].headline||'Открытка для двоих')+'</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#171022;font:16px/1.7 system-ui;color:white;padding:20px}.card{max-width:680px;width:100%;min-height:80vh;margin:0 auto;padding:35px 24px;text-align:center;border-radius:25px;display:none}.card:first-child{display:block}h1{font:36px Georgia}img{object-fit:contain;border-radius:15px;margin:18px auto;display:block}p{white-space:pre-wrap}.section{text-align:left;border-top:1px solid #ffffff66;padding-top:12px;margin-top:16px}.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:28px}.nav button{border:0;border-radius:12px;padding:10px 14px;background:#ffffff25;color:white;font-weight:bold}.nav button:disabled{opacity:.35}.nav span{font-size:13px}</style>'+cards+'<script>let current=0;function showPage(n){const all=document.querySelectorAll(".card");if(n<0||n>=all.length)return;all[current].style.display="none";current=n;all[current].style.display="block";window.scrollTo(0,0)}</'+'script></html>';
+ const blob=new Blob([out],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nos-nard-postcard.html';a.click();URL.revokeObjectURL(url);
+};
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
-update();
+loadCurrent();
 </script>
 </body></html>
