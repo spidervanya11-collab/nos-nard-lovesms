@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: nos-nard-telegram-bot
+    runtime: python
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: WEBAPP_URL
+        value: https://spidervanya11-collab.github.io/nos-nard-lovesms/
+      - key: WEBHOOK_SECRET
+        sync: false
