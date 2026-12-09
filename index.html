@@ -101,9 +101,31 @@ $('cloudSaveBtn').onclick=async()=>{
  if(!initData){alert('Открой открытку через Telegram-бота, чтобы сохранить её в облако.');return;}
  if($('privacy').value!=='link'){alert('Пока облачное сохранение доступно для режима «Секретная ссылка». Пароль и доступ по Telegram ID подключим следующим шагом.');return;}
  const data=getData();
- const cloudPages=data.pages.map(p=>({...p,photoData:''}));
- const btn=$('cloudSaveBtn');btn.disabled=true;btn.textContent='Сохраняем…';
+ const btn=$('cloudSaveBtn');btn.disabled=true;btn.textContent='Загружаем фото…';
  try{
+  const cloudPages=[];
+  for(let i=0;i<data.pages.length;i++){
+   const p={...data.pages[i]};
+   if(p.photoData){
+    const blob=await (await fetch(p.photoData)).blob();
+    const file=new File([blob], 'postcard-photo-'+(i+1), {type:blob.type||'image/jpeg'});
+    const form=new FormData();
+    form.append('action','upload-photo');
+    form.append('initData',initData);
+    form.append('file',file);
+    const uploadResponse=await fetch(SUPABASE_URL+'/functions/v1/smart-api',{
+     method:'POST',
+     headers:{'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
+     body:form
+    });
+    const uploadResult=await uploadResponse.json();
+    if(!uploadResponse.ok||!uploadResult.success)throw new Error(uploadResult.error||'Не удалось загрузить фотографию '+(i+1));
+    p.photoPath=uploadResult.path;
+   }
+   delete p.photoData;
+   cloudPages.push(p);
+  }
+  btn.textContent='Сохраняем открытку…';
   const response=await fetch(SUPABASE_URL+'/functions/v1/smart-api',{
    method:'POST',
    headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
@@ -178,7 +200,7 @@ async function openSharedCard(){
    putSection('viewerDates','Дата',p.dates||'');
    putSection('viewerThanks','Особенные слова',p.thanks||'');
    const img=$('viewerPhoto');
-   if(p.photoData){img.src=p.photoData;img.style.display='block';img.style.width=(Number(p.photoSize)||100)+'%'}
+   if(p.photoUrl||p.photoData){img.src=p.photoUrl||p.photoData;img.style.display='block';img.style.width=(Number(p.photoSize)||100)+'%'}
    else{img.removeAttribute('src');img.style.display='none'}
    $('viewerCard').style.background=designs[p.design]||designs.violet;
    $('viewerCounter').textContent='Страница '+(pageIndex+1)+' из '+cardPages.length;
