@@ -86,7 +86,7 @@ $('cloudSaveBtn').onclick=async()=>{
  const cloudPages=data.pages.map(p=>({...p,photoData:''}));
  const btn=$('cloudSaveBtn');btn.disabled=true;btn.textContent='Сохраняем…';
  try{
-  const response=await fetch(SUPABASE_URL+'/functions/v1/postcards',{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/smart-api',{
    method:'POST',
    headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
    body:JSON.stringify({action:'save',initData,title:data.pages[0]?.headline||'Открытка для двоих',content:{pages:cloudPages,names:data.names},accessType:'link'})
