@@ -18,6 +18,24 @@
 <div class="wrap">
 <header class="top"><div class="brand"><div class="logo">💌</div><div><b>Nos Nard</b><small>Открытка для двоих</small></div></div><button class="ghost" id="themeBtn" type="button">☀️ Светлая тема</button></header>
 <section class="intro"><h1>Создай вашу особенную открытку</h1><p>Собери несколько страниц с отдельными датами, текстами и фотографиями.</p></section>
+
+<section id="sharedViewer" class="panel" style="display:none;max-width:760px;margin:24px auto">
+ <div class="pages-toolbar"><span id="viewerCounter">Открытка</span><button class="ghost" id="viewerTheme" type="button">☀️ Светлая тема</button></div>
+ <article id="viewerCard" class="preview" style="min-height:65vh">
+  <div class="eyebrow">NOS NARD · ОТКРЫТКА ДЛЯ ДВОИХ</div>
+  <h3 id="viewerTitle"></h3><div class="names" id="viewerNames"></div>
+  <img id="viewerPhoto" class="photo" alt="Фотография открытки">
+  <p class="bodytext" id="viewerMessage"></p>
+  <div class="section-preview" id="viewerStory"></div>
+  <div class="section-preview" id="viewerDates"></div>
+  <div class="section-preview" id="viewerThanks"></div>
+ </article>
+ <div class="actions" style="justify-content:space-between">
+  <button class="ghost" id="viewerPrev" type="button">← Назад</button>
+  <button id="viewerNext" type="button">Далее →</button>
+ </div>
+ <p class="hint" id="viewerStatus" role="status"></p>
+</section>
 <main class="layout">
 <section class="panel">
 <h2>✨ Редактор открытки</h2>
@@ -109,5 +127,75 @@ $('exportBtn').onclick=()=>{
 };
 const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
 loadCurrent();
+
+async function openSharedCard(){
+ const params=new URLSearchParams(location.search);
+ const cardId=params.get('id');
+ if(!cardId)return;
+ document.querySelector('.intro').style.display='none';
+ document.querySelector('.layout').style.display='none';
+ $('sharedViewer').style.display='block';
+ $('viewerStatus').textContent='Загружаем открытку…';
+ $('viewerPrev').disabled=true;$('viewerNext').disabled=true;
+ let password='';
+ const requestCard=async()=>{
+  const response=await fetch(SUPABASE_URL+'/functions/v1/smart-api',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+SUPABASE_ANON_KEY},
+   body:JSON.stringify({action:'get',id:cardId,password,initData:window.Telegram?.WebApp?.initData||''})
+  });
+  const result=await response.json().catch(()=>({error:'Сервер вернул некорректный ответ'}));
+  if(!response.ok)throw new Error(result.error||result.message||('Ошибка сервера: '+response.status));
+  if(!result.success||!result.postcard)throw new Error('Не удалось получить открытку.');
+  return result.postcard;
+ };
+ try{
+  let card;
+  try{card=await requestCard()}
+  catch(err){
+   if(err.message==='Incorrect password'){
+    password=window.prompt('Эта открытка защищена паролем. Введи пароль:')||'';
+    if(!password)throw new Error('Для просмотра нужен пароль.');
+    card=await requestCard();
+   }else throw err;
+  }
+  const content=card.content||{};
+  const cardPages=Array.isArray(content.pages)?content.pages:[];
+  if(!cardPages.length)throw new Error('В открытке пока нет страниц.');
+  const names=Array.isArray(content.names)?content.names:[];
+  let pageIndex=0;
+  const designs={violet:'linear-gradient(145deg,#39235d,#714b91 55%,#c17eaf)',rose:'linear-gradient(145deg,#7d3c70,#c56f9e 55%,#f1b6bb)',night:'linear-gradient(145deg,#101b42,#353b79 55%,#8066a8)',cream:'linear-gradient(145deg,#765747,#bd947d 55%,#e4c5a6)'};
+  const putSection=(id,label,value)=>{
+   const el=$(id);el.style.display=value?'block':'none';
+   el.textContent=value?label+': '+value:'';
+  };
+  const showViewerPage=()=>{
+   const p=cardPages[pageIndex]||{};
+   $('viewerTitle').textContent=p.headline||card.title||'Наша история';
+   $('viewerNames').textContent=names.filter(Boolean).join(' ♥ ');
+   $('viewerMessage').textContent=p.message||'';
+   putSection('viewerStory','Памятный момент',p.story||'');
+   putSection('viewerDates','Дата',p.dates||'');
+   putSection('viewerThanks','Особенные слова',p.thanks||'');
+   const img=$('viewerPhoto');
+   if(p.photoData){img.src=p.photoData;img.style.display='block';img.style.width=(Number(p.photoSize)||100)+'%'}
+   else{img.removeAttribute('src');img.style.display='none'}
+   $('viewerCard').style.background=designs[p.design]||designs.violet;
+   $('viewerCounter').textContent='Страница '+(pageIndex+1)+' из '+cardPages.length;
+   $('viewerPrev').disabled=pageIndex===0;
+   $('viewerNext').disabled=pageIndex===cardPages.length-1;
+   $('viewerStatus').textContent='Nos Nard · Открытка для двоих';
+  };
+  $('viewerPrev').onclick=()=>{if(pageIndex>0){pageIndex--;showViewerPage()}};
+  $('viewerNext').onclick=()=>{if(pageIndex<cardPages.length-1){pageIndex++;showViewerPage()}};
+  showViewerPage();
+ }catch(err){
+  $('viewerTitle').textContent='Не удалось открыть открытку';
+  $('viewerStatus').textContent=err.message;
+  $('viewerPrev').style.display='none';$('viewerNext').style.display='none';
+ }
+}
+$('viewerTheme').onclick=()=>{document.documentElement.classList.toggle('light');$('viewerTheme').textContent=document.documentElement.classList.contains('light')?'🌙 Тёмная тема':'☀️ Светлая тема'};
+openSharedCard();
 </script>
 </body></html>
